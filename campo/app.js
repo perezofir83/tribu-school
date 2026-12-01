@@ -29,7 +29,7 @@
       nearLane: 'Cerca del camino privado',
       nearEdge: 'Cerca del límite del terreno',
       lane: 'Estás en el camino privado',
-      laneSub: 'Camino de 4 m que sube a los lotes.',
+      laneSub: 'Camino privado de acceso a los lotes.',
       road: 'Estás en el camino de 6 m',
       roadSub: 'Entrada desde V1 hacia la escuela.',
       school: 'Terreno de la escuela',
@@ -76,7 +76,7 @@
       nearLane: 'Near the private lane',
       nearEdge: 'Near the edge of the land',
       lane: 'You are on the private lane',
-      laneSub: '4 m lane that climbs to the lots.',
+      laneSub: 'Private access road to the lots.',
       road: 'You are on the 6 m road',
       roadSub: 'Entrance from V1 towards the school.',
       school: 'School land',
@@ -133,7 +133,7 @@
     }
     return [x / (3 * a), y / (3 * a)]
   }
-  const onLane = (p) => (F.lanes || [F.lane]).some((ln) => lineDist(p, ln) <= F.laneW / 2 + 0.1) || Math.hypot(p[0] - F.turn[0], p[1] - F.turn[1]) <= F.turnR
+  const onLane = (p) => (F.lanes || [F.lane]).some((ln, i) => lineDist(p, ln) <= ((F.laneWs || [])[i] || F.laneW) / 2 + 0.1) || Math.hypot(p[0] - F.turn[0], p[1] - F.turn[1]) <= F.turnR
   const dirWord = (dx, dy) => s('dir')[Math.round(((Math.atan2(dx, dy) * 180) / Math.PI + 360) / 45) % 8]
   const viewWord = (v) => (v >= 0.55 ? s('v_good') : v >= 0.2 ? s('v_part') : s('v_none'))
 
@@ -158,7 +158,7 @@
   F.contours.forEach((c) => el('polyline', { points: P(c.p), class: 'cont' }))
   F.lots.forEach((l) => el('polygon', { points: P(l.pad), class: 'pad' }))
   ;(F.drives || []).forEach((dv) => el('polyline', { points: P(dv), class: 'drive', 'stroke-width': F.driveW }))
-  ;(F.lanes || [F.lane]).forEach((ln) => el('polyline', { points: P(ln), class: 'lane', 'stroke-width': F.laneW }))
+  ;(F.lanes || [F.lane]).forEach((ln, i) => el('polyline', { points: P(ln), class: 'lane', 'stroke-width': (F.laneWs || [])[i] || F.laneW }))
   el('circle', { cx: F.turn[0], cy: -F.turn[1], r: F.turnR, class: 'turn' })
   el('polygon', { points: P(F.boundary), class: 'bnd' })
   const labels = F.lots.map((l) => {
