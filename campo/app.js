@@ -133,7 +133,7 @@
     }
     return [x / (3 * a), y / (3 * a)]
   }
-  const onLane = (p) => lineDist(p, F.lane) <= F.laneW / 2 + 0.1 || Math.hypot(p[0] - F.turn[0], p[1] - F.turn[1]) <= F.turnR
+  const onLane = (p) => (F.lanes || [F.lane]).some((ln) => lineDist(p, ln) <= F.laneW / 2 + 0.1) || Math.hypot(p[0] - F.turn[0], p[1] - F.turn[1]) <= F.turnR
   const dirWord = (dx, dy) => s('dir')[Math.round(((Math.atan2(dx, dy) * 180) / Math.PI + 360) / 45) % 8]
   const viewWord = (v) => (v >= 0.55 ? s('v_good') : v >= 0.2 ? s('v_part') : s('v_none'))
 
@@ -158,7 +158,7 @@
   F.contours.forEach((c) => el('polyline', { points: P(c.p), class: 'cont' }))
   F.lots.forEach((l) => el('polygon', { points: P(l.pad), class: 'pad' }))
   ;(F.drives || []).forEach((dv) => el('polyline', { points: P(dv), class: 'drive', 'stroke-width': F.driveW }))
-  el('polyline', { points: P(F.lane), class: 'lane', 'stroke-width': F.laneW })
+  ;(F.lanes || [F.lane]).forEach((ln) => el('polyline', { points: P(ln), class: 'lane', 'stroke-width': F.laneW }))
   el('circle', { cx: F.turn[0], cy: -F.turn[1], r: F.turnR, class: 'turn' })
   el('polygon', { points: P(F.boundary), class: 'bnd' })
   const labels = F.lots.map((l) => {
